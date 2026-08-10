@@ -1,3 +1,5 @@
+
+
 <p align="center">
   <img
     width="400"
@@ -231,10 +233,10 @@ LLM_BASE_URL=https://api.deepseek.com
 LLM_MODEL=deepseek-chat
 
 # 前端访问后端的地址（浏览器端发起请求）
-# - 本地部署：                http://localhost:8000
+# - Docker 部署：              http://backend:8000（需与 docker-compose 中的服务名一致）
 # - 裸 IP 直连：               http://<服务器IP>:8000
-# - 通过 Nginx 反代 + 域名：   https://<你的域名>（无需端口，走 /api/ 同源转发）
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+# - 通过 Nginx 反代 + 域名：   https://<your-domain>（无需端口，走 /api/ 同源转发）
+NEXT_PUBLIC_API_BASE_URL=http://backend:8000
 
 # 只读演示模式（可选，公网演示推荐开启）
 # 开启后屏蔽 /match /compare /settings 三个功能，详见 "只读演示模式" 章节
