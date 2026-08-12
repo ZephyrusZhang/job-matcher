@@ -2,13 +2,14 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutList, Target, Settings } from "lucide-react"
+import { LayoutList, Target, Settings, ClipboardList } from "lucide-react"
 import { ThemeToggle } from "@/components/common/ThemeToggle"
 import { cn } from "@/lib/utils"
 
 const navItems = [
   { href: "/jobs", label: "岗位", icon: LayoutList },
   { href: "/match", label: "匹配", icon: Target },
+  { href: "/track", label: "追踪", icon: ClipboardList },
   { href: "/settings", label: "设置", icon: Settings },
 ]
 
