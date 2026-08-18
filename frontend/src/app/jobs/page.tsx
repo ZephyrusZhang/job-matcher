@@ -15,6 +15,7 @@ import type { Job } from "@/types/job"
 import type { Company } from "@/types/company"
 import type { PaginationMeta } from "@/types/api"
 import { isComposing } from "@/lib/ime"
+import { useTrackJob } from "@/hooks/useTrackJob"
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001"
 
@@ -140,6 +141,8 @@ function JobsPageContent() {
   }, [selectedCompanyId])
 
   // Handlers
+  const handleTrackJob = useTrackJob()
+
   const handleCompanyChange = (id: string) => {
     setSelectedCompanyId(id)
     setFilters({ categories: [], location: null, jobType: null, postedWithin: null })
@@ -355,6 +358,7 @@ function JobsPageContent() {
             favoriteIds={favoriteIds}
             onToggleFavorite={handleToggleFavorite}
             onCardClick={handleCardClick}
+            onTrack={handleTrackJob}
           />
         )}
 
@@ -384,6 +388,7 @@ function JobsPageContent() {
           onClose={() => setDetailOpen(false)}
           isFavorited={selectedJobId ? favoriteIds.has(selectedJobId) : false}
           onToggleFavorite={handleToggleFavorite}
+          onTrack={handleTrackJob}
         />
       </div>
     </PageContainer>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Star, MapPin, Clock, ExternalLink } from "lucide-react"
+import { Star, MapPin, Clock, ExternalLink, Target } from "lucide-react"
 import type { Job } from "@/types/job"
 import { cn } from "@/lib/utils"
 import { CATEGORY_COLORS } from "@/lib/constants"
@@ -10,6 +10,7 @@ interface JobCardProps {
   isFavorited: boolean
   onToggleFavorite: (jobId: string) => void
   onClick: (jobId: string) => void
+  onTrack: (job: Job) => void
   index?: number
 }
 
@@ -27,7 +28,7 @@ function formatRelativeTime(dateStr: string | null): string {
   return `${Math.floor(diffDays / 30)}月前`
 }
 
-export function JobCard({ job, isFavorited, onToggleFavorite, onClick, index = 0 }: JobCardProps) {
+export function JobCard({ job, isFavorited, onToggleFavorite, onClick, onTrack, index = 0 }: JobCardProps) {
   return (
     <div
       className={cn(
@@ -103,20 +104,36 @@ export function JobCard({ job, isFavorited, onToggleFavorite, onClick, index = 0
           <span />
         )}
 
-        {/* The card opens the detail modal; this is the way out to the
-            company's own posting. Kept as visible as the favourite star —
-            hiding it until hover would make it undiscoverable in a grid. */}
-        <a
-          href={job.source_url}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="-m-1 shrink-0 p-1 text-text-muted transition-colors hover:text-text-primary"
-          title="打开公司招聘页"
-          aria-label="打开公司招聘页"
-        >
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex shrink-0 items-center gap-1">
+          {/* 一键加入求职追踪：自动创建公司与投递节点并跳转时间轴。
+              与收藏星标同级常驻，避免 hover 才出现导致不易发现。 */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onTrack(job)
+            }}
+            className="-m-1 p-1 text-text-muted transition-colors hover:text-blue-400"
+            title="加入求职追踪"
+            aria-label="加入求职追踪"
+          >
+            <Target className="h-3.5 w-3.5" />
+          </button>
+
+          {/* The card opens the detail modal; this is the way out to the
+              company's own posting. Kept as visible as the favourite star —
+              hiding it until hover would make it undiscoverable in a grid. */}
+          <a
+            href={job.source_url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="-m-1 p-1 text-text-muted transition-colors hover:text-text-primary"
+            title="打开公司招聘页"
+            aria-label="打开公司招聘页"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
     </div>
   )

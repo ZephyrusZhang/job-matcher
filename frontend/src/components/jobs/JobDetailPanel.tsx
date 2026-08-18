@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Star, ExternalLink, MapPin } from "lucide-react"
+import { Star, ExternalLink, MapPin, Target } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,7 @@ interface JobDetailPanelProps {
   onClose: () => void
   isFavorited: boolean
   onToggleFavorite: (jobId: string) => void
+  onTrack: (job: Job) => void
 }
 
 function SectionTitle({ children, color = "bg-zinc-500" }: { children: React.ReactNode; color?: string }) {
@@ -39,11 +40,13 @@ function DetailContent({
   isLoading,
   isFavorited,
   onToggleFavorite,
+  onTrack,
 }: {
   job: Job | null
   isLoading: boolean
   isFavorited: boolean
   onToggleFavorite: (jobId: string) => void
+  onTrack: (job: Job) => void
 }) {
   if (isLoading) {
     return (
@@ -137,6 +140,14 @@ function DetailContent({
         <Button
           variant="outline"
           className="flex-1 text-text-primary border-border-default"
+          onClick={() => onTrack(job)}
+        >
+          <Target className="h-4 w-4 mr-2" />
+          加入追踪
+        </Button>
+        <Button
+          variant="outline"
+          className="flex-1 text-text-primary border-border-default"
           onClick={() => window.open(job.source_url, "_blank")}
         >
           <ExternalLink className="h-4 w-4 mr-2" />
@@ -153,6 +164,7 @@ export function JobDetailPanel({
   onClose,
   isFavorited,
   onToggleFavorite,
+  onTrack,
 }: JobDetailPanelProps) {
   const [job, setJob] = useState<Job | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -185,6 +197,7 @@ export function JobDetailPanel({
           isLoading={isLoading}
           isFavorited={isFavorited}
           onToggleFavorite={onToggleFavorite}
+          onTrack={onTrack}
         />
       </DialogContent>
     </Dialog>

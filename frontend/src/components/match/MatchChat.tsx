@@ -9,6 +9,7 @@ import { useMatchChat } from "@/hooks/useMatchChat"
 import { useConversationStore } from "@/store/useConversationStore"
 import { useFavoriteStore } from "@/store/useFavoriteStore"
 import { useJobDrawerStore } from "@/store/useJobDrawerStore"
+import { useTrackJob } from "@/hooks/useTrackJob"
 import { conversationHref } from "@/lib/matchRoutes"
 import type { MatchScope } from "@/types/match"
 
@@ -29,6 +30,7 @@ export function MatchChat({ conversationId }: MatchChatProps) {
   const [resumeId, setResumeId] = useState<string | null>(null)
 
   const router = useRouter()
+  const handleTrackJob = useTrackJob()
   const create = useConversationStore((s) => s.create)
   const refresh = useConversationStore((s) => s.fetch)
 
@@ -125,6 +127,7 @@ export function MatchChat({ conversationId }: MatchChatProps) {
         onClose={closeDrawer}
         isFavorited={drawerJobId ? favoriteIds.has(drawerJobId) : false}
         onToggleFavorite={toggleFavorite}
+        onTrack={handleTrackJob}
       />
     </div>
   )

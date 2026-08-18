@@ -10,6 +10,7 @@ interface JobCardGridProps {
   favoriteIds: Set<string>
   onToggleFavorite: (jobId: string) => void
   onCardClick: (jobId: string) => void
+  onTrack: (job: Job) => void
 }
 
 function JobCardSkeleton() {
@@ -37,6 +38,7 @@ export function JobCardGrid({
   favoriteIds,
   onToggleFavorite,
   onCardClick,
+  onTrack,
 }: JobCardGridProps) {
   if (isLoading && jobs.length === 0) {
     return (
@@ -57,6 +59,7 @@ export function JobCardGrid({
           isFavorited={favoriteIds.has(job.id)}
           onToggleFavorite={onToggleFavorite}
           onClick={onCardClick}
+          onTrack={onTrack}
           index={i}
         />
       ))}
