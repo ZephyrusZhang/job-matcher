@@ -28,6 +28,9 @@ export interface Stage {
   note: StageNote
 }
 
+// 新建节点的输入：id 由 store 生成，note 缺省为空
+export type StageInput = Omit<Stage, "id" | "note"> & { note?: Stage["note"] }
+
 export type CompanyLevel = "大厂" | "中厂" | "外企" | "国企" | "初创"
 export type Priority = "high" | "medium" | "low"
 

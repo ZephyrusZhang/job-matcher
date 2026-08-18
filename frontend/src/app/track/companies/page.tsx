@@ -2,14 +2,15 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Plus, Pencil, Trash2, ArrowRight } from "lucide-react"
+import { Plus, Pencil, Trash2, ArrowRight, X } from "lucide-react"
 import { PageContainer } from "@/components/layout/PageContainer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TrackModal } from "@/components/track/TrackModal"
+import { StageForm } from "@/components/track/StageForm"
 import { useTrack } from "@/lib/track/store"
-import type { Company, CompanyLevel, Priority } from "@/lib/track/types"
-import { PRIORITY_META, stageProgress } from "@/lib/track/format"
+import type { Company, CompanyLevel, Priority, StageInput } from "@/lib/track/types"
+import { PRIORITY_META, STAGE_STATUS, STAGE_TYPE_LABEL, formatDate, stageProgress } from "@/lib/track/format"
 import { confirmDialog } from "@/components/ui/confirm"
 
 const LEVELS: CompanyLevel[] = ["大厂", "中厂", "外企", "国企", "初创"]
@@ -29,7 +30,6 @@ export default function TrackCompanies() {
   const { companies, addCompany, updateCompany, deleteCompany } = useTrack()
   const router = useRouter()
   const [modal, setModal] = useState<null | { id?: string }>(null)
-  const [confirmId, setConfirmId] = useState<string | null>(null)
 
   const editing = modal?.id ? companies.find((c) => c.id === modal.id) : undefined
 
@@ -155,8 +155,9 @@ export default function TrackCompanies() {
           <CompanyForm
             initial={editing}
             onSubmit={(data) => {
-              if (editing) updateCompany(editing.id, data)
-              else addCompany(data)
+              const { stages, ...companyData } = data
+              if (editing) updateCompany(editing.id, companyData)
+              else addCompany({ ...companyData, stages })
               setModal(null)
             }}
             onCancel={() => setModal(null)}
@@ -173,7 +174,9 @@ function CompanyForm({
   onCancel,
 }: {
   initial?: Company
-  onSubmit: (data: Omit<Company, "id" | "stages" | "createdAt">) => void
+  onSubmit: (
+    data: Omit<Company, "id" | "stages" | "createdAt"> & { stages?: StageInput[] },
+  ) => void
   onCancel: () => void
 }) {
   const [name, setName] = useState(initial?.name ?? "")
@@ -181,6 +184,9 @@ function CompanyForm({
   const [level, setLevel] = useState<CompanyLevel>(initial?.level ?? "大厂")
   const [priority, setPriority] = useState<Priority>(initial?.priority ?? "medium")
   const [color, setColor] = useState(initial?.color ?? COLORS[0])
+  // 新建公司时一并添加的节点草稿
+  const [draftStages, setDraftStages] = useState<StageInput[]>([])
+  const [addingStage, setAddingStage] = useState(false)
 
   const valid = name.trim().length > 0
   const inputCls = "bg-neutral-900 border-neutral-700 text-text-primary text-sm h-8"
@@ -249,11 +255,85 @@ function CompanyForm({
           ))}
         </div>
       </div>
+      {!initial && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <label className="text-xs text-text-secondary">同时添加节点（可选）</label>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10"
+              onClick={() => setAddingStage((v) => !v)}
+            >
+              <Plus className="size-3.5 mr-1" />
+              {addingStage ? "收起" : "添加节点"}
+            </Button>
+          </div>
+
+          {draftStages.length > 0 && (
+            <ul className="space-y-2">
+              {draftStages.map((s, i) => (
+                <li
+                  key={`${s.label}_${i}`}
+                  className="flex items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-900/60 px-3 py-2"
+                >
+                  <span className="min-w-0 flex-1 truncate text-sm text-text-primary">{s.label}</span>
+                  <span className="shrink-0 text-[11px] text-neutral-500">{STAGE_TYPE_LABEL[s.type]}</span>
+                  <span className="shrink-0 text-[11px] text-neutral-500">{formatDate(s.planDate)}</span>
+                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] ${STAGE_STATUS[s.status].chip}`}>
+                    {STAGE_STATUS[s.status].label}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDraftStages((prev) => prev.filter((_, idx) => idx !== i))}
+                    className="shrink-0 rounded p-0.5 text-neutral-500 transition hover:bg-neutral-800 hover:text-red-400"
+                    title="移除节点"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {addingStage ? (
+            <div className="rounded-lg border border-neutral-800 bg-neutral-900/40 p-3">
+              <StageForm
+                submitLabel="加入列表"
+                onSubmit={(data) => {
+                  setDraftStages((prev) => [...prev, data])
+                  setAddingStage(false)
+                }}
+                onCancel={() => setAddingStage(false)}
+              />
+            </div>
+          ) : (
+            draftStages.length === 0 && (
+              <p className="text-xs text-neutral-600">
+                可在创建公司时一并添加投递 / 笔试 / 面试等节点，也可以之后再进入公司卡片添加。
+              </p>
+            )
+          )}
+        </div>
+      )}
       <div className="flex justify-end gap-2 pt-1">
         <Button variant="ghost" size="sm" className="text-text-secondary" onClick={onCancel}>
           取消
         </Button>
-        <Button size="sm" disabled={!valid} onClick={() => onSubmit({ name: name.trim(), role: role.trim(), level, priority, color })}>
+        <Button
+          size="sm"
+          disabled={!valid}
+          onClick={() =>
+            onSubmit({
+              name: name.trim(),
+              role: role.trim(),
+              level,
+              priority,
+              color,
+              ...(initial ? {} : { stages: draftStages }),
+            })
+          }
+        >
           {initial ? "保存" : "添加"}
         </Button>
       </div>

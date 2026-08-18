@@ -8,6 +8,7 @@ import type {
   CompanyLevel,
   Priority,
   Stage,
+  StageInput,
   StageStatus,
   StageType,
 } from "./types"
@@ -213,14 +214,13 @@ function loadState(): AppState {
 
 interface StoreContextValue extends AppState {
   // company
-  addCompany: (c: Omit<Company, "id" | "stages" | "createdAt">) => string
+  addCompany: (
+    c: Omit<Company, "id" | "stages" | "createdAt"> & { stages?: StageInput[] },
+  ) => string
   updateCompany: (id: string, patch: Partial<Company>) => void
   deleteCompany: (id: string) => void
   // stage
-  addStage: (
-    companyId: string,
-    s: Omit<Stage, "id" | "note"> & { note?: Stage["note"] },
-  ) => void
+  addStage: (companyId: string, s: StageInput) => void
   updateStage: (companyId: string, stageId: string, patch: Partial<Stage>) => void
   deleteStage: (companyId: string, stageId: string) => void
   // bagu
@@ -242,14 +242,23 @@ export function TrackProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state])
 
-  const addCompany = useCallback((c: Omit<Company, "id" | "stages" | "createdAt">) => {
-    const id = uid("co")
-    setState((s) => ({
-      ...s,
-      companies: [...s.companies, { ...c, id, stages: [], createdAt: Date.now() }],
-    }))
-    return id
-  }, [])
+  const addCompany = useCallback(
+    (c: Omit<Company, "id" | "stages" | "createdAt"> & { stages?: StageInput[] }) => {
+      const id = uid("co")
+      const { stages: stageInputs, ...companyFields } = c
+      const stages: Stage[] = (stageInputs ?? []).map((s) => ({
+        ...s,
+        id: uid("st"),
+        note: s.note ?? emptyNote(),
+      }))
+      setState((s) => ({
+        ...s,
+        companies: [...s.companies, { ...companyFields, id, stages, createdAt: Date.now() }],
+      }))
+      return id
+    },
+    [],
+  )
 
   const updateCompany = useCallback((id: string, patch: Partial<Company>) => {
     setState((s) => ({
@@ -263,7 +272,7 @@ export function TrackProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const addStage = useCallback(
-    (companyId: string, s: Omit<Stage, "id" | "note"> & { note?: Stage["note"] }) => {
+    (companyId: string, s: StageInput) => {
       const stage: Stage = {
         ...s,
         id: uid("st"),
