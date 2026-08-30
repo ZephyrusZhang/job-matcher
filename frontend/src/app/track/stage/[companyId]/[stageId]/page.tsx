@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import {
@@ -17,7 +17,7 @@ import { PageContainer } from "@/components/layout/PageContainer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useTrack } from "@/lib/track/store"
-import type { Stage, StageNote, StageStatus } from "@/lib/track/types"
+import type { StageNote, StageStatus } from "@/lib/track/types"
 import { STAGE_STATUS, formatDate } from "@/lib/track/format"
 import { StageTypeIcon } from "@/components/track/StageTypeIcon"
 import { confirmDialog } from "@/components/ui/confirm"
@@ -47,16 +47,19 @@ export default function TrackStageDetail() {
   })
   const [savedAt, setSavedAt] = useState<number | null>(null)
 
-  useEffect(() => {
-    if (stage) {
-      setLabel(stage.label)
-      setPlanDate(stage.planDate)
-      setActualDate(stage.actualDate ?? "")
-      setChannel(stage.channel ?? "")
-      setStatus(stage.status)
-      setNote(stage.note)
-    }
-  }, [stage])
+  // Sync form fields from the store when the stage (id) changes. Adjusting
+  // state during render is the documented alternative to a sync effect:
+  // it re-renders immediately and never cascades.
+  const [syncedStageId, setSyncedStageId] = useState<string | null>(null)
+  if (stage && syncedStageId !== stage.id) {
+    setSyncedStageId(stage.id)
+    setLabel(stage.label)
+    setPlanDate(stage.planDate)
+    setActualDate(stage.actualDate ?? "")
+    setChannel(stage.channel ?? "")
+    setStatus(stage.status)
+    setNote(stage.note)
+  }
 
   if (!company || !stage) {
     return (

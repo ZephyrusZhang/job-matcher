@@ -30,17 +30,16 @@ export function Timeline({
     )
   }
 
-  let lastMonth = ""
-
   return (
     <div className="relative pl-2">
       {/* vertical line */}
       <div className="absolute left-[34px] top-2 bottom-2 w-px bg-neutral-800" />
       <ul className="space-y-1">
-        {nodes.map(({ company, stage }) => {
+        {nodes.map(({ company, stage }, i) => {
           const month = (stage.planDate || "").slice(0, 7)
-          const showMonth = month && month !== lastMonth
-          if (showMonth) lastMonth = month
+          const prevMonth =
+            i > 0 ? (nodes[i - 1].stage.planDate || "").slice(0, 7) : ""
+          const showMonth = month && month !== prevMonth
           const cd = countdownText(stage.planDate)
           const statusMeta = STAGE_STATUS[stage.status]
           return (

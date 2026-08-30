@@ -61,7 +61,7 @@ export type Priority = "high" | "medium" | "low"
 
 export function formatDate(d?: string): string {
   if (!d) return "未排期"
-  const [y, m, day] = d.split("-")
+  const [, m, day] = d.split("-")
   return `${parseInt(m)}月${parseInt(day)}日`
 }
 

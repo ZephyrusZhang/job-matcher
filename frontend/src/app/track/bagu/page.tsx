@@ -13,7 +13,6 @@ import {
   GraduationCap,
 } from "lucide-react"
 import { PageContainer } from "@/components/layout/PageContainer"
-import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TrackModal } from "@/components/track/TrackModal"
@@ -28,7 +27,6 @@ export default function TrackBagu() {
   const [mode, setMode] = useState<"browse" | "review">("browse")
   const [editing, setEditing] = useState<string | null>(null)
   const [showAdd, setShowAdd] = useState(false)
-  const [confirmId, setConfirmId] = useState<string | null>(null)
 
   const categories = useMemo(
     () => ["全部", ...Array.from(new Set(bagu.map((b) => b.category)))],
