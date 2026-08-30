@@ -5,10 +5,12 @@ import { Star, MapPin, X, GripVertical } from "lucide-react"
 import { JobDetailPanel } from "@/components/jobs/JobDetailPanel"
 import { CATEGORY_COLORS } from "@/lib/constants"
 import type { FavoriteItem } from "@/types/favorite"
+import { useTrackJob } from "@/hooks/useTrackJob"
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001"
 
 export function FloatingFavorites() {
+  const handleTrackJob = useTrackJob()
   const [isOpen, setIsOpen] = useState(false)
   const [favorites, setFavorites] = useState<FavoriteItem[]>([])
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set())
@@ -215,6 +217,7 @@ export function FloatingFavorites() {
         onClose={() => setDetailOpen(false)}
         isFavorited={selectedJobId ? favoriteIds.has(selectedJobId) : false}
         onToggleFavorite={handleToggleFavorite}
+        onTrack={handleTrackJob}
       />
     </>
   )

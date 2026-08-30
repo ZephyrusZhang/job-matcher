@@ -3,7 +3,7 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutList, Settings, Target } from "lucide-react"
+import { LayoutList, Settings, Target, ClipboardList } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/common/ThemeToggle"
 import { ConversationList } from "@/components/match/ConversationList"
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 const navItems = [
   { href: "/jobs", label: "岗位总览", icon: LayoutList },
   { href: "/match", label: "智能匹配", icon: Target },
+  { href: "/track", label: "求职追踪", icon: ClipboardList },
   // Settings is a destination like the other two, so it belongs in the nav
   // rather than being restyled as a footer entry.
   { href: "/settings", label: "设置", icon: Settings },
